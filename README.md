@@ -6,7 +6,7 @@ React web client for **Islam Guide / نور الحق**, a trilingual (English, A
 [![React Router](https://img.shields.io/badge/React%20Router-6-CA4245?logo=reactrouter&logoColor=white)](https://reactrouter.com)
 [![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)](https://vercel.com)
 
-**Live:** https://islam-guide-frontend.vercel.app
+**Live:** https://islam-guide.vercel.app
 
 ---
 
