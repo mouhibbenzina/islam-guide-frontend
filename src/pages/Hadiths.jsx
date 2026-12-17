@@ -1,43 +1,87 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useLang } from '../LangContext';
-const API = process.env.REACT_APP_API_URL;
+
+const PAGE_SIZE = 20;
+const DATA_URL = `${process.env.PUBLIC_URL || ''}/data/hadiths.json`;
 
 export default function Hadiths() {
   const { lang } = useLang();
-  const [hadiths, setHadiths] = useState([]);
-  const [filter, setFilter] = useState('All');
-  useEffect(() => { axios.get(`${API}/hadiths`).then(r => setHadiths(r.data)).catch(()=>{}); }, []);
-  const topics = ['All', ...new Set(hadiths.map(h => h.topic))];
-  const filtered = filter === 'All' ? hadiths : hadiths.filter(h => h.topic === filter);
-  const title = lang==='ar'?'الأحاديث النبوية الشريفة':lang==='fr'?'Hadiths Prophétiques':'Prophetic Hadiths';
-  const sub = lang==='ar'?'أقوال النبي محمد ﷺ — الحكمة الإسلامية الأصيلة':lang==='fr'?'Paroles du Prophète Muhammad ﷺ — Sagesse islamique authentique':'Words of Prophet Muhammad ﷺ — Authentic Islamic wisdom';
+  const [data, setData] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [query, setQuery] = useState('');
+  const [limit, setLimit] = useState(PAGE_SIZE);
+
+  useEffect(() => {
+    let alive = true;
+    fetch(DATA_URL)
+      .then(r => { if (!r.ok) throw new Error('load failed'); return r.json(); })
+      .then(d => { if (alive) setData(d); })
+      .catch(() => { if (alive) setFailed(true); });
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => { setLimit(PAGE_SIZE); }, [query, lang]);
+
+  const ui = {
+    en: { title: 'Prophetic Hadiths', sub: 'Words of Prophet Muhammad ﷺ — from the Encyclopedia of Translated Prophetic Hadiths', search: 'Search a hadith…', more: 'Load more', showing: 'hadiths', noResults: 'No hadith found.', loading: 'Loading the hadiths…', error: 'Unable to load the hadiths.', credit: 'Translated hadiths:', source: 'Source:', view: 'View on HadeethEnc' },
+    fr: { title: 'Hadiths Prophétiques', sub: 'Paroles du Prophète Muhammad ﷺ — Encyclopédie des Hadiths Prophétiques Traduits', search: 'Rechercher un hadith…', more: 'Afficher plus', showing: 'hadiths', noResults: 'Aucun hadith trouvé.', loading: 'Chargement des hadiths…', error: 'Impossible de charger les hadiths.', credit: 'Hadiths traduits :', source: 'Source :', view: 'Voir sur HadeethEnc' },
+    ar: { title: 'الأحاديث النبوية الشريفة', sub: 'أقوال النبي محمد ﷺ — موسوعة الأحاديث النبوية المترجمة', search: 'ابحث في الأحاديث…', more: 'عرض المزيد', showing: 'حديث', noResults: 'لم يتم العثور على أحاديث.', loading: 'جارٍ تحميل الأحاديث…', error: 'تعذّر تحميل الأحاديث.', credit: 'الأحاديث المترجمة:', source: 'المصدر:', view: 'عرض في موسوعة الأحاديث' },
+  }[lang];
+
+  const hadiths = useMemo(() => {
+    if (!data) return [];
+    const q = query.trim().toLowerCase();
+    return data.hadiths.filter(h => {
+      if (lang !== 'ar' && !h[lang]) return false;
+      if (!q) return true;
+      const text = lang === 'ar' ? h.arabic : h[lang];
+      return text.toLowerCase().includes(q) || (h.source || '').toLowerCase().includes(q);
+    });
+  }, [data, query, lang]);
+
   return (
     <div className="page-wrapper">
       <section className="section">
-        <h2 className="section-title">{title}</h2>
-        <p className="section-subtitle">{sub}</p>
-        <div style={{display:'flex',gap:'0.5rem',flexWrap:'wrap',justifyContent:'center',marginBottom:'2rem'}}>
-          {topics.map(t => (
-            <button key={t} onClick={() => setFilter(t)} className="btn-sm" style={{background:filter===t?'var(--gold)':'transparent',color:filter===t?'var(--deep)':'var(--text-muted)',border:`1px solid ${filter===t?'var(--gold)':'var(--border)'}`,borderRadius:'100px',cursor:'pointer',fontFamily:'Outfit,sans-serif'}}>
-              {t}
-            </button>
-          ))}
-        </div>
-        <div style={{display:'flex',flexDirection:'column',gap:'1.5rem'}}>
-          {filtered.map(h => (
-            <div className="hadith-card" key={h.id}>
-              <div className="hadith-arabic">{h.arabic}</div>
-              <div className="hadith-text">{lang==='ar'?h.arabic:lang==='fr'?h.french||h.english:h.english}</div>
-              <div className="hadith-meta">
-                <span className="hadith-source">{h.source}</span>
-                <span className="hadith-narrator">{lang==='ar'?'رواه: ':'Narrated by: '}{h.narrator}</span>
-                <span className="hadith-topic">{h.topic}</span>
-              </div>
-              <div className="hadith-importance">💡 {h.importance}</div>
+        <h2 className="section-title">{ui.title}</h2>
+        <p className="section-subtitle">{ui.sub}</p>
+
+        {!data && !failed && <p className="section-subtitle">{ui.loading}</p>}
+        {failed && <p className="section-subtitle">{ui.error}</p>}
+
+        {data && (
+          <>
+            <div className="quran-toolbar">
+              <input value={query} onChange={e => setQuery(e.target.value)} placeholder={ui.search} className="input-field" aria-label={ui.search} />
+              <span className="result-count">{hadiths.length} {ui.showing}</span>
             </div>
-          ))}
-        </div>
+
+            <div className="hadith-list">
+              {hadiths.slice(0, limit).map(h => (
+                <div className="hadith-card" key={h.id}>
+                  <div className="hadith-arabic">{h.arabic}</div>
+                  {lang !== 'ar' && <div className="hadith-text">{h[lang]}</div>}
+                  <div className="hadith-meta">
+                    {h.source && <span className="hadith-source">{h.source}</span>}
+                    {h.grade && <span className="hadith-narrator">{h.grade}</span>}
+                  </div>
+                  {h.link && (
+                    <a className="hadith-link" href={h.link} target="_blank" rel="noreferrer">{ui.view} ↗</a>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {hadiths.length === 0 && <p className="section-subtitle">{ui.noResults}</p>}
+            {hadiths.length > limit && (
+              <button className="btn-secondary load-more" onClick={() => setLimit(l => l + PAGE_SIZE)}>{ui.more}</button>
+            )}
+          </>
+        )}
+
+        <p className="credit-line">
+          {ui.credit} <a href="https://hadeethenc.com" target="_blank" rel="noreferrer">HadeethEnc.com</a>
+          {' · '}<a href="https://islamhouse.com" target="_blank" rel="noreferrer">IslamHouse.com</a>
+        </p>
       </section>
     </div>
   );

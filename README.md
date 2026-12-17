@@ -88,12 +88,34 @@ src/
 ├── LangContext.jsx    # EN / AR / FR translations
 ├── pages/             # 14 pages (Home, Chat, Community, ...)
 ├── App.css            # Theme and layout
+├── fonts/Hafs_20.woff2
 └── index.js
+public/
+└── data/
+    ├── quran.json     # 6,236 verses (Uthmanic text + EN/FR translations)
+    └── hadiths.json   # 3,582 hadiths (Arabic + EN/FR translations)
 ```
+
+---
+
+## Content sources & attribution
+
+Quran and hadith content is bundled locally in `public/data/` so the `/quran` and `/hadiths` pages work without the backend API.
+
+- **Quran text and translations** — [QuranEnc.com](https://quranenc.com) (part of IslamHouse.com).
+  - Arabic: Uthmanic Hafs text from the `Hafs_20` package.
+  - English: `english_saheeh` (Noor International Center).
+  - French: `french_montada` (Noor International Center).
+  - Sura names come from the QuranEnc `sowar_names` endpoint.
+- **Hadiths** — [HadeethEnc.com](https://hadeethenc.com) (part of IslamHouse.com), CSV downloads for Arabic, English and French.
+- Attribution is displayed in the footer and on both content pages. See the [QuranEnc terms](https://quranenc.com/en/home#terms) before redistributing the data.
+
+To refresh the data, re-download the CSV/XML packages from the links above and regenerate the JSON files.
 
 ---
 
 ## Notes
 
-- Content comes from the API; the frontend works only when the API is reachable.
+- Most sections come from the API; the frontend needs `REACT_APP_API_URL` to be reachable for those.
+- `/quran` and `/hadiths` use the bundled JSON files and do not require the API.
 - AI answers are generated automatically and should be verified with qualified scholars.

@@ -202,3 +202,24 @@ a { text-decoration:none; }
   .message-bubble { max-width:90%; }
   .pillar-card { flex-direction:column; }
 }
+
+/* ── QuranEnc / HadeethEnc content ── */
+@font-face {
+  font-family:'Hafs20';
+  src:url('./fonts/Hafs_20.woff2') format('woff2');
+  font-display:swap;
+}
+.verse-arabic { font-family:'Hafs20','Amiri',serif; }
+.quran-toolbar { display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center; justify-content:center; max-width:900px; margin:0 auto 2rem; }
+.quran-toolbar .input-field { width:auto; flex:1 1 240px; }
+.quran-toolbar select.input-field { cursor:pointer; }
+.result-count { font-size:0.8rem; color:var(--text-muted); white-space:nowrap; }
+.hadith-list { display:flex; flex-direction:column; gap:1.5rem; }
+.hadith-link { display:inline-block; margin-top:0.75rem; font-size:0.78rem; color:var(--teal); text-decoration:none; }
+.hadith-link:hover { text-decoration:underline; }
+.translation-note { font-size:0.75rem; color:var(--text-dim); font-style:italic; margin-bottom:0.4rem; }
+.load-more { display:flex; margin:2rem auto 0; }
+.credit-line { text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:2.5rem; }
+.credit-line a { color:var(--gold); text-decoration:none; }
+.credit-line a:hover { text-decoration:underline; }
+.footer .credit-line { margin-top:0.75rem; }

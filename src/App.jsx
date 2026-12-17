@@ -55,7 +55,12 @@ function Navbar() {
 }
 
 function AppInner() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const credits = {
+    en: 'Quran: QuranEnc · Hadiths: HadeethEnc — content by IslamHouse.com',
+    ar: 'القرآن: QuranEnc · الأحاديث: HadeethEnc — المحتوى من IslamHouse.com',
+    fr: 'Coran : QuranEnc · Hadiths : HadeethEnc — contenu de IslamHouse.com',
+  };
   return (
     <>
       <Navbar />
@@ -79,6 +84,9 @@ function AppInner() {
         <div className="footer-arabic">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
         <p>{t.footerText}</p>
         <p style={{marginTop:'0.5rem',color:'var(--gold-dark)'}}>{t.footerSub}</p>
+        <p className="credit-line">
+          {credits[lang]} · <a href="https://islamiccontent.org" target="_blank" rel="noreferrer">islamiccontent.org</a>
+        </p>
       </footer>
     </>
   );
