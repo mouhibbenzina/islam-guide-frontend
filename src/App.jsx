@@ -18,7 +18,7 @@ import Testimonies from './pages/Testimonies';
 import Chat from './pages/Chat';
 
 function Navbar() {
-  const { t, lang, setLang } = useLang();
+  const { t, lang, setLang, languages, langName, uiLang } = useLang();
   const location = useLocation();
   const active = p => location.pathname === p ? { color: 'var(--gold)' } : {};
   return (
@@ -44,11 +44,19 @@ function Navbar() {
         <Link to="/chat" style={active('/chat')}>{t.chat}</Link>
       </div>
       <div className="lang-switcher">
-        {['en','ar','fr'].map(l => (
-          <button key={l} onClick={() => setLang(l)} className={`lang-btn ${lang===l?'active':''}`}>
-            {l==='en'?'EN':l==='ar'?'ع':'FR'}
-          </button>
-        ))}
+        <select value={lang} onChange={e => setLang(e.target.value)} className="lang-select"
+                title={uiLang !== lang ? `Interface: ${uiLang.toUpperCase()}` : undefined}
+                aria-label="Content language">
+          <optgroup label={t.langInterface || 'Interface'}>
+            {['en','ar','fr'].map(c => <option key={c} value={c}>{langName(c)} ({c})</option>)}
+          </optgroup>
+          <optgroup label={t.langContent || 'Content only'}>
+            {languages.filter(l => !['en','ar','fr'].includes(l.code)).map(l => (
+              <option key={l.code} value={l.code}>{langName(l.code)} ({l.code})</option>
+            ))}
+          </optgroup>
+        </select>
+        {uiLang !== lang && <span className="lang-note">{uiLang.toUpperCase()}</span>}
       </div>
     </nav>
   );

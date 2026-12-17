@@ -1,5 +1,9 @@
 import React, { createContext, useContext, useState } from 'react';
+import languages from './data/languages.json';
 const LangContext = createContext();
+
+const RTL_LANGS = new Set(['ar','ur','fa','ps','ug','prs','ku','he','yi','dv','sd']);
+const UI_LANGS = new Set(['en','ar','fr']);
 
 export const translations = {
   en: {
@@ -13,6 +17,7 @@ export const translations = {
     heroBtn1:'🤖 Ask Sheikh AI', heroBtn2:'Explore Islam →',
     footerText:'نور الحق — Presenting the true light of Islam with knowledge and compassion.',
     footerSub:'Built with ❤️ to share the truth of Islam with all 8 billion humans.',
+    langInterface:'Interface language', langContent:'Content languages',
   },
   ar: {
     home:'الرئيسية', articles:'المقالات', myths:'المفاهيم الخاطئة', contributions:'الحضارة',
@@ -25,6 +30,7 @@ export const translations = {
     heroBtn1:'🤖 اسأل الشيخ الذكي', heroBtn2:'استكشف الإسلام ←',
     footerText:'نور الحق — تقديم النور الحقيقي للإسلام بالعلم والرحمة.',
     footerSub:'بُني بـ ❤️ لمشاركة حقيقة الإسلام مع كل البشر الثمانية مليارات.',
+    langInterface:'لغة الواجهة', langContent:'لغات المحتوى',
   },
   fr: {
     home:'Accueil', articles:'Articles', myths:'Idées Reçues', contributions:'Civilisation',
@@ -37,15 +43,32 @@ export const translations = {
     heroBtn1:'🤖 Demander à Sheikh IA', heroBtn2:'Explorer l\'Islam →',
     footerText:'نور الحق — Présenter la vraie lumière de l\'Islam avec connaissance et compassion.',
     footerSub:'Construit avec ❤️ pour partager la vérité de l\'Islam avec les 8 milliards d\'humains.',
+    langInterface:'Langue de l’interface', langContent:'Langues du contenu',
   }
 };
 
 export function LangProvider({ children }) {
-  const [lang, setLang] = useState('en');
-  const t = translations[lang];
-  const isRTL = lang === 'ar';
+  const [lang, setLangState] = useState(() => localStorage.getItem('islamGuideLang') || 'en');
+  const setLang = next => {
+    setLangState(next);
+    localStorage.setItem('islamGuideLang', next);
+  };
+  const uiLang = UI_LANGS.has(lang) ? lang : 'en';
+  const t = translations[uiLang];
+  const isRTL = RTL_LANGS.has(lang);
+  const meta = languages.find(l => l.code === lang);
+  const value = {
+    lang, setLang, t, isRTL, uiLang, languages,
+    hasQuran: code => Boolean(languages.find(l => l.code === code)?.quran),
+    hasHadiths: code => Boolean(languages.find(l => l.code === code)?.hadiths),
+    langName: code => {
+      const m = languages.find(l => l.code === code);
+      return m ? m.name.charAt(0).toUpperCase() + m.name.slice(1) : code.toUpperCase();
+    },
+    meta,
+  };
   return (
-    <LangContext.Provider value={{ lang, setLang, t, isRTL }}>
+    <LangContext.Provider value={value}>
       <div dir={isRTL ? 'rtl' : 'ltr'}>
         {children}
       </div>

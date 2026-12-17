@@ -84,33 +84,34 @@ Deploy to Vercel with `REACT_APP_API_URL` set to the deployed API. The included 
 
 ```text
 src/
-├── App.jsx            # Navbar, routes, footer
-├── LangContext.jsx    # EN / AR / FR translations
+├── App.jsx            # Navbar (language selector), routes, footer
+├── LangContext.jsx    # UI labels + 77 content languages
+├── data/languages.json# Language metadata generated from the source APIs
 ├── pages/             # 14 pages (Home, Chat, Community, ...)
 ├── App.css            # Theme and layout
 ├── fonts/Hafs_20.woff2
 └── index.js
-public/
-└── data/
-    ├── quran.json     # 6,236 verses (Uthmanic text + EN/FR translations)
-    └── hadiths.json   # 3,582 hadiths (Arabic + EN/FR translations)
+public/data/
+├── quran-ar.json      # 6,236 verses, shared Uthmanic text
+├── hadiths-ar.json    # 3,582 hadiths, shared Arabic text
+├── sura-names.json    # Sura names per locale
+├── languages.json     # Selector metadata
+├── quran/<code>.json  # One translation file per language (58)
+└── hadiths/<code>.json# One translation file per language (72)
 ```
 
 ---
 
 ## Content sources & attribution
 
-Quran and hadith content is bundled locally in `public/data/` so the `/quran` and `/hadiths` pages work without the backend API.
+Quran and hadith content is bundled locally in `public/data/` so the `/quran` and `/hadiths` pages work without the backend API. Data is split into a shared Arabic file plus one translation file per language, loaded on demand.
 
-- **Quran text and translations** — [QuranEnc.com](https://quranenc.com) (part of IslamHouse.com).
-  - Arabic: Uthmanic Hafs text from the `Hafs_20` package.
-  - English: `english_saheeh` (Noor International Center).
-  - French: `french_montada` (Noor International Center).
-  - Sura names come from the QuranEnc `sowar_names` endpoint.
-- **Hadiths** — [HadeethEnc.com](https://hadeethenc.com) (part of IslamHouse.com), CSV downloads for Arabic, English and French.
+- **Quran text and translations** — [QuranEnc.com](https://quranenc.com) (part of IslamHouse.com): translations for **58 languages** (one translation per language), Uthmanic Hafs text from the `Hafs_20` package, and sura names from the `sowar_names` endpoint.
+- **Hadiths** — [HadeethEnc.com](https://hadeethenc.com) (part of IslamHouse.com): translated hadiths for **72 languages**.
+- The language selector lists all 77 codes. The interface itself is translated in EN / AR / FR; for other languages the UI falls back to English while the content is shown in the selected language.
 - Attribution is displayed in the footer and on both content pages. See the [QuranEnc terms](https://quranenc.com/en/home#terms) before redistributing the data.
 
-To refresh the data, re-download the CSV/XML packages from the links above and regenerate the JSON files.
+To refresh the data, re-download the CSV packages from the links above and regenerate the JSON files.
 
 ---
 

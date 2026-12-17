@@ -223,3 +223,7 @@ a { text-decoration:none; }
 .credit-line a { color:var(--gold); text-decoration:none; }
 .credit-line a:hover { text-decoration:underline; }
 .footer .credit-line { margin-top:0.75rem; }
+.lang-select { max-width:160px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:0.25rem 0.4rem; color:var(--text); font-family:'Outfit',sans-serif; font-size:0.75rem; }
+.lang-select option, .lang-select optgroup { background:var(--surface); color:var(--text); }
+.lang-note { font-size:0.65rem; color:var(--gold); margin-left:0.3rem; }
+.content-note { text-align:center; font-size:0.78rem; color:var(--teal); margin:0.5rem 0 1rem; }
