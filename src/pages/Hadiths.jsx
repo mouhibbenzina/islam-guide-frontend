@@ -76,6 +76,7 @@ export default function Hadiths() {
                       {tr.source && <span className="hadith-source">{tr.source}</span>}
                       {tr.grade && <span className="hadith-narrator">{tr.grade}</span>}
                     </div>
+                    <div className="item-source">Source: HadeethEnc.com</div>
                     {h.link && <a className="hadith-link" href={h.link} target="_blank" rel="noreferrer">{ui.view} ↗</a>}
                   </div>
                 );

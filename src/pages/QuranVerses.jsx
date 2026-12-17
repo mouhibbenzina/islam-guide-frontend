@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLang } from '../LangContext';
+import quranSources from '../data/quran-sources.json';
 
 const PAGE_SIZE = 20;
 const BASE = `${process.env.PUBLIC_URL || ''}/data`;
@@ -31,19 +32,21 @@ export default function QuranVerses() {
   useEffect(() => { setLimit(PAGE_SIZE); }, [sura, query, contentLang]);
 
   const ui = {
-    en: { title: 'Verses from the Quran', sub: 'The Word of God — Uthmanic text with authentic translations', all: 'All suras', search: 'Search by word or reference…', more: 'Load more', showing: 'verses', noResults: 'No verses found.', loading: 'Loading the Quran…', error: 'Unable to load the Quran text.', credit: 'Quran text and translations:', interface: 'Interface', content: 'Content', fallback: 'Translation not available in this language — shown in English' },
-    fr: { title: 'Versets du Coran', sub: 'Parole de Dieu — texte othmanien et traductions authentiques', all: 'Toutes les sourates', search: 'Rechercher un mot ou une référence…', more: 'Afficher plus', showing: 'versets', noResults: 'Aucun verset trouvé.', loading: 'Chargement du Coran…', error: 'Impossible de charger le texte coranique.', credit: 'Texte et traductions du Coran :', interface: 'Interface', content: 'Contenu', fallback: 'Traduction indisponible dans cette langue — affichage en anglais' },
-    ar: { title: 'آيات من القرآن الكريم', sub: 'كلام الله — النص العثماني مع ترجمات موثوقة', all: 'كل السور', search: 'ابحث بكلمة أو برقم الآية…', more: 'عرض المزيد', showing: 'آية', noResults: 'لم يتم العثور على آيات.', loading: 'جارٍ تحميل القرآن…', error: 'تعذّر تحميل النص القرآني.', credit: 'نص القرآن وترجماته:', interface: 'الواجهة', content: 'المحتوى', fallback: 'الترجمة غير متوفرة بهذه اللغة — تُعرض بالإنجليزية' },
+    en: { title: 'Verses from the Quran', sub: 'The Word of God — Uthmanic text with authentic translations and footnotes', all: 'All suras', search: 'Search by word or reference…', more: 'Load more', showing: 'verses', noResults: 'No verses found.', loading: 'Loading the Quran…', error: 'Unable to load the Quran text.', credit: 'Quran text and translations:', interface: 'Interface', content: 'Content', fallback: 'Translation not available in this language — shown in English', notes: 'Footnotes' },
+    fr: { title: 'Versets du Coran', sub: 'Parole de Dieu — texte othmanien, traductions et notes de bas de page', all: 'Toutes les sourates', search: 'Rechercher un mot ou une référence…', more: 'Afficher plus', showing: 'versets', noResults: 'Aucun verset trouvé.', loading: 'Chargement du Coran…', error: 'Impossible de charger le texte coranique.', credit: 'Texte et traductions du Coran :', interface: 'Interface', content: 'Contenu', fallback: 'Traduction indisponible dans cette langue — affichage en anglais', notes: 'Notes de bas de page' },
+    ar: { title: 'آيات من القرآن الكريم', sub: 'كلام الله — النص العثماني مع الترجمات والحواشي', all: 'كل السور', search: 'ابحث بكلمة أو برقم الآية…', more: 'عرض المزيد', showing: 'آية', noResults: 'لم يتم العثور على آيات.', loading: 'جارٍ تحميل القرآن…', error: 'تعذّر تحميل النص القرآني.', credit: 'نص القرآن وترجماته:', interface: 'الواجهة', content: 'المحتوى', fallback: 'الترجمة غير متوفرة بهذه اللغة — تُعرض بالإنجليزية', notes: 'الحواشي' },
   }[uiLang];
 
   const names = suraNames[lang] || suraNames[contentLang] || suraNames.en || {};
+  const sourceLine = quranSources[contentLang]?.line || 'Source: QuranEnc.com';
+
   const verses = useMemo(() => {
     if (!arabic) return [];
     const q = query.trim().toLowerCase();
     return arabic.filter(v => {
       if (sura !== 'all' && String(v.sura) !== sura) return false;
       if (!q) return true;
-      const text = lang === 'ar' ? '' : (translations?.[String(v.id)] || '');
+      const text = lang === 'ar' ? '' : (translations?.[String(v.id)]?.text || '');
       return v.ref.includes(q) || text.toLowerCase().includes(q);
     });
   }, [arabic, translations, sura, query, lang]);
@@ -76,12 +79,19 @@ export default function QuranVerses() {
 
             <div className="cards-grid">
               {verses.slice(0, limit).map(v => {
-                const text = lang === 'ar' ? '' : (translations?.[String(v.id)] || '');
+                const tr = translations?.[String(v.id)] || {};
                 return (
                   <div className="verse-card" key={v.id}>
                     <div className="verse-arabic">{v.arabic}</div>
-                    {text && <div className="verse-text">{text}</div>}
+                    {lang !== 'ar' && tr.text && <div className="verse-text">{tr.text}</div>}
+                    {tr.notes && (
+                      <div className="verse-notes">
+                        <div className="notes-label">{ui.notes}</div>
+                        <div className="notes-body">{tr.notes}</div>
+                      </div>
+                    )}
                     <div className="verse-ref">{names[v.sura] ? `${names[v.sura]} — ${v.ref}` : v.ref}</div>
+                    <div className="item-source">{sourceLine}</div>
                   </div>
                 );
               })}

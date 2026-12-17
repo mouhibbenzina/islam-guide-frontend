@@ -107,9 +107,12 @@ public/data/
 Quran and hadith content is bundled locally in `public/data/` so the `/quran` and `/hadiths` pages work without the backend API. Data is split into a shared Arabic file plus one translation file per language, loaded on demand.
 
 - **Quran text and translations** — [QuranEnc.com](https://quranenc.com) (part of IslamHouse.com): translations for **58 languages** (one translation per language), Uthmanic Hafs text from the `Hafs_20` package, and sura names from the `sowar_names` endpoint.
-- **Hadiths** — [HadeethEnc.com](https://hadeethenc.com) (part of IslamHouse.com): translated hadiths for **72 languages**.
+  - English: Rowwad Translation Center V1.0.22 (`english_rwwad`); English Noor International Center V1.1.2 is also available on QuranEnc.
+  - French: Rachid Maach V1.0.3 (`french_rashid`).
+  - Translation text and footnotes are kept exactly as published, without alteration.
+- **Hadiths** — [HadeethEnc.com](https://hadeethenc.com) (part of IslamHouse.com): translated hadiths for **72 languages**, with the published text preserved.
 - The language selector lists all 77 codes. The interface itself is translated in EN / AR / FR; for other languages the UI falls back to English while the content is shown in the selected language.
-- Attribution is displayed in the footer and on both content pages. See the [QuranEnc terms](https://quranenc.com/en/home#terms) before redistributing the data.
+- Attribution follows the source's wording and is shown **with each item**: `Source: QuranEnc.com – <Translation name>, V<version>` beside every verse and `Source: HadeethEnc.com` with every hadith. It is repeated in the footer and here in the docs. See the [QuranEnc terms](https://quranenc.com/en/home#terms) before redistributing the data.
 
 To refresh the data, re-download the CSV packages from the links above and regenerate the JSON files.
 

@@ -227,3 +227,7 @@ a { text-decoration:none; }
 .lang-select option, .lang-select optgroup { background:var(--surface); color:var(--text); }
 .lang-note { font-size:0.65rem; color:var(--gold); margin-left:0.3rem; }
 .content-note { text-align:center; font-size:0.78rem; color:var(--teal); margin:0.5rem 0 1rem; }
+.item-source { font-size:0.72rem; color:var(--text-dim); margin-top:0.6rem; }
+.verse-notes { border-top:1px solid var(--border2); margin-top:0.75rem; padding-top:0.6rem; }
+.notes-label { font-size:0.7rem; font-weight:700; color:var(--gold); margin-bottom:0.3rem; }
+.notes-body { font-size:0.78rem; line-height:1.6; color:var(--text-muted); white-space:pre-line; }
